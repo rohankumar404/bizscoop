@@ -76,9 +76,18 @@
             background: #ffffff !important;
         }
 
-        .ticker-track:hover {
-            animation-play-state: paused !important;
-        }
+        /* News ticker hover effects */
+.ticker-track:hover {
+    animation-play-state: paused !important;
+}
+
+.ticker-track a {
+    transition: color 0.15s ease;
+}
+
+.ticker-track a:hover {
+    color: #000 !important;
+}
 
         /* ── Global Loading Spinner ── */
         @keyframes spin {
@@ -131,7 +140,7 @@
     </style>
 </head>
 
-<body x-data="{ 
+<body class="{{ request()->routeIs('frontend.home') ? 'home-page' : '' }}" x-data="{
     mobileMenuOpen: false, 
     searchOpen: false, 
     siteLoaded: false,
@@ -340,7 +349,7 @@
 
                 {{-- Center column: Ad Slot (Desktop only) --}}
                 <div class="hidden lg:flex" style="flex:2 1 0%; min-width:0; justify-content:center; align-items:center;">
-                    <div style="width:580px;height:75px;overflow:hidden;">
+                    <div style="width:620px;height:80px;overflow:hidden;">
                         <x-ad-banner position="header" />
                     </div>
                 </div>
@@ -824,9 +833,7 @@
                                 alt="{{ setting('site_footer_logo_alt', setting('site_name', 'Bizscoop') . ' Logo') }}"
                                 style="height: 24px; width: auto; object-fit: contain;">
                         @else
-                            <img src="{{ Storage::url(setting('site_logo')) }}"
-                                alt="{{ setting('site_logo_alt', setting('site_name', 'Bizscoop') . ' Logo') }}"
-                                style="height: 24px; width: auto; object-fit: contain; filter: brightness(0) invert(1);">
+                            <span style="font-family:'Merriweather',serif;font-size:16px;font-weight:900;color:#fff;letter-spacing:0.04em;">BIZSCOOP</span>
                         @endif
                     </a>
                 </div>
@@ -1305,16 +1312,33 @@
             
             <style>
                 @keyframes market-ticker-scroll {
-                    0% { transform: translateX(0); }
-                    100% { transform: translateX(-50%); }
-                }
-                .market-ticker-track {
-                    display: flex;
-                    animation: market-ticker-scroll 35s linear infinite;
-                }
-                .market-ticker-track.paused {
-                    animation-play-state: paused !important;
-                }
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+
+    100% {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+.market-ticker-track {
+    display: flex;
+    width: max-content;
+    gap: 0;
+    animation: market-ticker-scroll 35s linear infinite;
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.market-ticker-group {
+    display: flex;
+    flex-shrink: 0;
+    gap: 40px;
+}
+
+.market-ticker-track.paused {
+    animation-play-state: paused !important;
+}
                 @keyframes pulse-light {
                     0%, 100% { opacity: 0.6; }
                     50% { opacity: 0.25; }
@@ -1340,10 +1364,13 @@
                     }
                     .market-ticker-track-wrapper {
                         padding: 8px 12px !important;
-                        overflow-x: auto !important;
-                        -webkit-overflow-scrolling: touch !important;
+                        overflow-x: hidden !important;
+                        overflow-y: hidden !important;
                     }
                     .market-ticker-track {
+                        gap: 0 !important;
+                    }
+                    .market-ticker-group {
                         gap: 25px !important;
                     }
                 }
@@ -1380,35 +1407,48 @@
                     </div>
 
                     {{-- Dynamic Quotes List --}}
-                    <div x-show="!loading" class="market-ticker-track" :class="paused ? 'paused' : ''" style="display:flex; white-space:nowrap; gap:40px; will-change: transform;">
-                        {{-- First Loop --}}
-                        <template x-for="item in quotes" :key="item.symbol">
-                            <div style="display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:700;">
-                                <span style="color:#888888;" x-text="item.symbol"></span>
-                                <span style="color:#ffffff;" x-text="item.name"></span>
-                                <span style="color:#ffffff; font-family:monospace;" x-text="item.price"></span>
-                                <span :style="item.is_gain ? 'color:#22c55e;' : 'color:#ef4444;'" style="display:inline-flex; align-items:center; gap:3px;">
-                                    <span x-text="item.is_gain ? '▲' : '▼'"></span>
-                                    <span x-text="item.change"></span>
-                                    <span style="font-size:10px;" x-text="'(' + item.percent_change + ')'"></span>
-                                </span>
-                            </div>
-                        </template>
+                    <div x-show="!loading"
+     class="market-ticker-track"
+     :class="paused ? 'paused' : ''"
+     style="white-space:nowrap;">
 
-                        {{-- Second Loop (Seamless infinite scroll anchor) --}}
-                        <template x-for="item in quotes" :key="item.symbol + '_dup'">
-                            <div style="display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:700;">
-                                <span style="color:#888888;" x-text="item.symbol"></span>
-                                <span style="color:#ffffff;" x-text="item.name"></span>
-                                <span style="color:#ffffff; font-family:monospace;" x-text="item.price"></span>
-                                <span :style="item.is_gain ? 'color:#22c55e;' : 'color:#ef4444;'" style="display:inline-flex; align-items:center; gap:3px;">
-                                    <span x-text="item.is_gain ? '▲' : '▼'"></span>
-                                    <span x-text="item.change"></span>
-                                    <span style="font-size:10px;" x-text="'(' + item.percent_change + ')'"></span>
-                                </span>
-                            </div>
-                        </template>
-                    </div>
+    {{-- First Group --}}
+    <div class="market-ticker-group">
+        <template x-for="item in quotes" :key="item.symbol">
+            <div style="display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:700;">
+                <span style="color:#888888;" x-text="item.symbol"></span>
+                <span style="color:#ffffff;" x-text="item.name"></span>
+                <span style="color:#ffffff; font-family:monospace;" x-text="item.price"></span>
+
+                <span :style="item.is_gain ? 'color:#22c55e;' : 'color:#ef4444;'"
+                      style="display:inline-flex; align-items:center; gap:3px;">
+                    <span x-text="item.is_gain ? '▲' : '▼'"></span>
+                    <span x-text="item.change"></span>
+                    <span style="font-size:10px;" x-text="'(' + item.percent_change + ')'"></span>
+                </span>
+            </div>
+        </template>
+    </div>
+
+    {{-- Duplicate Group --}}
+    <div class="market-ticker-group" aria-hidden="true">
+        <template x-for="item in quotes" :key="item.symbol + '_dup'">
+            <div style="display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:700;">
+                <span style="color:#888888;" x-text="item.symbol"></span>
+                <span style="color:#ffffff;" x-text="item.name"></span>
+                <span style="color:#ffffff; font-family:monospace;" x-text="item.price"></span>
+
+                <span :style="item.is_gain ? 'color:#22c55e;' : 'color:#ef4444;'"
+                      style="display:inline-flex; align-items:center; gap:3px;">
+                    <span x-text="item.is_gain ? '▲' : '▼'"></span>
+                    <span x-text="item.change"></span>
+                    <span style="font-size:10px;" x-text="'(' + item.percent_change + ')'"></span>
+                </span>
+            </div>
+        </template>
+    </div>
+
+</div>
                 </div>
             </div>
         </div>
@@ -1429,14 +1469,14 @@
                     style="width:0;height:0;border-top:14px solid transparent;border-bottom:14px solid transparent;border-left:10px solid #000;flex-shrink:0;">
                 </div>
                 {{-- Scrolling area --}}
-                <div class="ticker-wrap" style="flex:1;overflow:hidden;position:relative;">
-                    <div class="ticker-track"
-                        style="display:inline-block;white-space:nowrap;will-change:transform;animation:ticker-scroll 38s linear infinite;padding-left:20px;">
+                <div class="ticker-wrap" style="flex:1;overflow:hidden;position:relative;padding-left:20px;">
+    <div class="ticker-track"
+        style="display:inline-block;white-space:nowrap;will-change:transform;animation:ticker-scroll 38s linear infinite;">
                         @foreach($breakingNews as $news)
                             <span style="display:inline-block;">
                                 <a href="{{ route('frontend.article.show', $news->slug) }}"
                                     style="font-size:11px;font-weight:600;color:#333;margin-right:50px;display:inline-block;"
-                                    onmouseover="this.style.color='#000'" onmouseout="this.style.color='#333'">
+                                    <!-- onmouseover="this.style.color='#000'" onmouseout="this.style.color='#333'"> -->
                                     <span
                                         style="color:#000;margin-right:5px;font-weight:900;">●</span>{{ $news->translate()->title }}
                                 </a>
@@ -1528,9 +1568,7 @@
                             alt="{{ setting('site_footer_logo_alt', setting('site_name', 'Bizscoop') . ' Footer Logo') }}"
                             style="height:36px;width:auto;object-fit:contain;">
                     @else
-                        <img src="{{ Storage::url(setting('site_logo')) }}"
-                            alt="{{ setting('site_logo_alt', setting('site_name', 'Bizscoop') . ' Logo') }}"
-                            style="height:36px;width:auto;object-fit:contain;filter:brightness(0) invert(1);">
+                        <span style="font-family:'Merriweather',serif;font-size:24px;font-weight:900;color:#fff;letter-spacing:0.04em;">BIZSCOOP</span>
                     @endif
                 </div>
 

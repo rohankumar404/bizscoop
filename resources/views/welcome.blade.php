@@ -25,7 +25,7 @@
                 height: 520px;
             }
             .hero-box-main { grid-row: 1 / 3; }
-            .hero-box { position: relative; overflow: hidden; background: #111; }
+            .hero-box { position: relative; overflow: hidden; background: #111; border-radius: 6px; }
 
             /* ── Slide Item ── */
             .hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.75s ease; z-index: 1; }

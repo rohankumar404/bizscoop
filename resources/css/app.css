@@ -172,6 +172,20 @@
         padding: 12px;
     }
 
+    body:not(.home-page) article[style*="border-radius"],
+    body:not(.home-page) section[style*="border-radius"],
+    body:not(.home-page) div[style*="border-radius"][style*="padding"][style*="background"],
+    body:not(.home-page) [class*="card"],
+    body:not(.home-page) .content-box,
+    body:not(.home-page) .list-post {
+        border-radius: 6px !important;
+    }
+
+    body:not(.home-page) .img-card,
+    body:not(.home-page) .list-post-img {
+        border-radius: 4px !important;
+    }
+
     /* ── Ticker ──────────────────────────────────── */
     @keyframes ticker-scroll {
         0%   { transform: translateX(0); }
