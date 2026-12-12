@@ -49,7 +49,7 @@ class MarketController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Could not fetch ticker data: ' . $e->getMessage(),
+                'message' => 'Market data is temporarily unavailable.',
                 'data' => []
             ], 500);
         }

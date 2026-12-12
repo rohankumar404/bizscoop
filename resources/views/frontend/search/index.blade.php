@@ -38,8 +38,17 @@
                         @php 
                             $translation = $post->translate();
                             // Sophisticated highlighting logic
-                            $highlightedTitle = str_ireplace($query, "<mark style='background:rgba(0,0,0,0.08);color:#000;padding:0 4px;border-radius:2px;font-weight:900;'>$query</mark>", $translation->title);
-                            $highlightedExcerpt = str_ireplace($query, "<mark style='background:rgba(0,0,0,0.08);color:#000;padding:0 2px;border-radius:2px;'>$query</mark>", $translation->excerpt);
+                            $highlight = function (?string $value, string $class) use ($query) {
+                                $pattern = '~' . preg_quote($query, '~') . '~iu';
+                                $style = $class === 'search-highlight-title'
+                                    ? "background:rgba(0,0,0,0.08);color:#000;padding:0 4px;border-radius:2px;font-weight:900;"
+                                    : "background:rgba(0,0,0,0.08);color:#000;padding:0 2px;border-radius:2px;";
+                                $highlighted = preg_replace_callback($pattern, fn ($match) => '<mark style="' . $style . '">' . e($match[0]) . '</mark>', $value ?? '');
+
+                                return $highlighted ?? e($value ?? '');
+                            };
+                            $highlightedTitle = $highlight($translation->title ?? '', 'search-highlight-title');
+                            $highlightedExcerpt = $highlight($translation->excerpt ?? '', 'search-highlight-excerpt');
                         @endphp
                         
                         {{-- List Post Card matching homepage --}}
@@ -48,7 +57,8 @@
                                  onmouseout="this.style.background='transparent'">
                             <a href="{{ route('frontend.article.show', $post->slug) }}" class="list-post-img">
                                 @if($post->hasMedia('featured_image'))
-                                    <img src="{{ $post->getFirstMediaUrl('featured_image') }}" style="transition:transform 0.4s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+                                    @php $featuredMedia = $post->getFirstMedia('featured_image'); @endphp
+                                    <img src="{{ $featuredMedia->getUrl() }}" srcset="{{ $featuredMedia->getSrcset('webp') }}" sizes="(max-width: 768px) 100vw, 400px" width="{{ $featuredMedia->width }}" height="{{ $featuredMedia->height }}" alt="{{ $featuredMedia->getCustomProperty('alt') ?: $translation->title }}" loading="lazy" decoding="async" style="transition:transform 0.4s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
                                 @endif
                                 <div style="position:absolute;top:5px;left:5px;background:rgba(0,0,0,0.9);color:#fff;font-size:7px;font-weight:900;text-transform:uppercase;padding:2px 5px;border-radius:2px;letter-spacing:0.1em;backdrop-filter:blur(4px);">
                                     {{ $post->category->getTranslation('name', 'en') }}

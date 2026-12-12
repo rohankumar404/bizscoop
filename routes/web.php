@@ -17,7 +17,7 @@ Route::name('frontend.')->group(function () {
 
     // Search
     Route::get('/search', [\App\Http\Controllers\Frontend\SearchController::class, 'index'])->name('search');
-    Route::get('/api/search/live', [\App\Http\Controllers\Frontend\SearchController::class, 'live'])->name('search.live');
+    Route::get('/api/search/live', [\App\Http\Controllers\Frontend\SearchController::class, 'live'])->middleware('throttle:30,1')->name('search.live');
 
     // Static Pages
     Route::get('/about-us', [\App\Http\Controllers\Frontend\PageController::class, 'about'])->name('pages.about');
@@ -30,12 +30,12 @@ Route::name('frontend.')->group(function () {
     Route::get('/sitemap.xml', [\App\Http\Controllers\Frontend\SitemapController::class, 'index'])->name('sitemap');
 
     // Inquiries & Newsletter
-    Route::post('/contact/store', [\App\Http\Controllers\Frontend\InquiryController::class, 'contactStore'])->name('contact.store');
-    Route::post('/advertise/store', [\App\Http\Controllers\Frontend\InquiryController::class, 'advertiseStore'])->name('advertise.store');
-    Route::post('/service-inquiry/store', [\App\Http\Controllers\Frontend\InquiryController::class, 'serviceInquiryStore'])->name('service-inquiry.store');
-    Route::post('/newsletter/subscribe', [\App\Http\Controllers\Frontend\InquiryController::class, 'newsletterStore'])->name('newsletter.subscribe');
-    Route::post('/polls/{poll}/vote', [\App\Http\Controllers\Frontend\PollController::class, 'vote'])->name('polls.vote');
-    Route::get('/api/market-ticker', [\App\Http\Controllers\Frontend\MarketController::class, 'getTickerData'])->name('market.ticker');
+    Route::post('/contact/store', [\App\Http\Controllers\Frontend\InquiryController::class, 'contactStore'])->middleware('throttle:5,1')->name('contact.store');
+    Route::post('/advertise/store', [\App\Http\Controllers\Frontend\InquiryController::class, 'advertiseStore'])->middleware('throttle:5,1')->name('advertise.store');
+    Route::post('/service-inquiry/store', [\App\Http\Controllers\Frontend\InquiryController::class, 'serviceInquiryStore'])->middleware('throttle:5,1')->name('service-inquiry.store');
+    Route::post('/newsletter/subscribe', [\App\Http\Controllers\Frontend\InquiryController::class, 'newsletterStore'])->middleware('throttle:5,1')->name('newsletter.subscribe');
+    Route::post('/polls/{poll}/vote', [\App\Http\Controllers\Frontend\PollController::class, 'vote'])->middleware('throttle:10,1')->name('polls.vote');
+    Route::get('/api/market-ticker', [\App\Http\Controllers\Frontend\MarketController::class, 'getTickerData'])->middleware('throttle:30,1')->name('market.ticker');
 
     // User Profile & Dashboard
     Route::middleware('auth')->group(function () {
@@ -48,10 +48,12 @@ Route::name('frontend.')->group(function () {
     Route::get('/auth/google/callback', [\App\Http\Controllers\Auth\GoogleController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 
     // Article Interactions
-    Route::post('/article/{post}/interaction/bookmark', [\App\Http\Controllers\Frontend\PostInteractionController::class, 'toggleBookmark'])->name('article.interactions.bookmark');
-    Route::post('/article/{post}/interaction/favorite', [\App\Http\Controllers\Frontend\PostInteractionController::class, 'toggleFavorite'])->name('article.interactions.favorite');
-    Route::post('/article/{post}/interaction/like', [\App\Http\Controllers\Frontend\PostInteractionController::class, 'toggleLike'])->name('article.interactions.like');
-    Route::post('/article/{post}/interaction/history', [\App\Http\Controllers\Frontend\PostInteractionController::class, 'recordHistory'])->name('article.history');
+    Route::middleware(['auth', 'throttle:30,1'])->group(function () {
+        Route::post('/article/{post}/interaction/bookmark', [\App\Http\Controllers\Frontend\PostInteractionController::class, 'toggleBookmark'])->name('article.interactions.bookmark');
+        Route::post('/article/{post}/interaction/favorite', [\App\Http\Controllers\Frontend\PostInteractionController::class, 'toggleFavorite'])->name('article.interactions.favorite');
+        Route::post('/article/{post}/interaction/like', [\App\Http\Controllers\Frontend\PostInteractionController::class, 'toggleLike'])->name('article.interactions.like');
+    });
+    Route::post('/article/{post}/interaction/history', [\App\Http\Controllers\Frontend\PostInteractionController::class, 'recordHistory'])->middleware('throttle:60,1')->name('article.history');
 });
 
 /*

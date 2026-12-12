@@ -88,4 +88,24 @@ class PollTest extends TestCase
             'message' => 'You have already voted in this poll.',
         ]);
     }
+
+    public function test_inactive_poll_rejects_votes(): void
+    {
+        $poll = Poll::create([
+            'question' => 'Should this poll accept votes?',
+            'options' => [
+                ['text' => 'Yes', 'votes' => 0],
+                ['text' => 'No', 'votes' => 0],
+            ],
+            'is_active' => false,
+        ]);
+
+        $response = $this->postJson(route('frontend.polls.vote', $poll->id), [
+            'option_index' => 0,
+        ]);
+
+        $response->assertNotFound();
+        $poll->refresh();
+        $this->assertSame(0, $poll->options[0]['votes']);
+    }
 }

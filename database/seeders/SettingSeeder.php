@@ -25,8 +25,8 @@ class SettingSeeder extends Seeder
             ['key' => 'site_favicon', 'value' => null, 'group' => 'branding', 'type' => 'image'],
             
             // SEO
-            ['key' => 'default_meta_title', 'value' => 'BizScoop | High Integrity Business Journalism', 'group' => 'seo', 'type' => 'text'],
-            ['key' => 'default_meta_description', 'value' => 'Delivering high-integrity journalism for the modern professional.', 'group' => 'seo', 'type' => 'text'],
+            ['key' => 'default_meta_title', 'value' => 'BizScoop | GCC & MENA Business News, Finance & Insights', 'group' => 'seo', 'type' => 'text'],
+            ['key' => 'default_meta_description', 'value' => 'Read the latest business news, market analysis, and finance insights from across the GCC and MENA.', 'group' => 'seo', 'type' => 'text'],
             ['key' => 'default_meta_keywords', 'value' => 'business, news, finance, markets, journalism', 'group' => 'seo', 'type' => 'text'],
             
             // Social Media
@@ -35,14 +35,14 @@ class SettingSeeder extends Seeder
             ['key' => 'social_instagram', 'value' => 'https://instagram.com/bizscoop', 'group' => 'social', 'type' => 'text'],
             
             // SMTP
-            ['key' => 'mail_mailer', 'value' => 'smtp', 'group' => 'smtp', 'type' => 'text'],
-            ['key' => 'mail_host', 'value' => 'sandbox.smtp.mailtrap.io', 'group' => 'smtp', 'type' => 'text'],
-            ['key' => 'mail_port', 'value' => '2525', 'group' => 'smtp', 'type' => 'text'],
-            ['key' => 'mail_username', 'value' => 'e61c53d272f5dd', 'group' => 'smtp', 'type' => 'text'],
-            ['key' => 'mail_password', 'value' => '96b6b4265b6d3e', 'group' => 'smtp', 'type' => 'password'],
-            ['key' => 'mail_encryption', 'value' => 'tls', 'group' => 'smtp', 'type' => 'text'],
-            ['key' => 'mail_from_address', 'value' => 'hello@bizscoop.com', 'group' => 'smtp', 'type' => 'text'],
-            ['key' => 'mail_from_name', 'value' => 'BizScoop', 'group' => 'smtp', 'type' => 'text'],
+            ['key' => 'mail_mailer', 'value' => config('mail.default', 'log'), 'group' => 'smtp', 'type' => 'text'],
+            ['key' => 'mail_host', 'value' => config('mail.mailers.smtp.host'), 'group' => 'smtp', 'type' => 'text'],
+            ['key' => 'mail_port', 'value' => config('mail.mailers.smtp.port'), 'group' => 'smtp', 'type' => 'text'],
+            ['key' => 'mail_username', 'value' => config('mail.mailers.smtp.username'), 'group' => 'smtp', 'type' => 'text'],
+            ['key' => 'mail_password', 'value' => config('mail.mailers.smtp.password'), 'group' => 'smtp', 'type' => 'password'],
+            ['key' => 'mail_encryption', 'value' => config('mail.mailers.smtp.scheme'), 'group' => 'smtp', 'type' => 'text'],
+            ['key' => 'mail_from_address', 'value' => config('mail.from.address'), 'group' => 'smtp', 'type' => 'text'],
+            ['key' => 'mail_from_name', 'value' => config('mail.from.name'), 'group' => 'smtp', 'type' => 'text'],
             
             // Analytics & Scripts
             ['key' => 'analytics_ga_id', 'value' => '', 'group' => 'scripts', 'type' => 'text'],

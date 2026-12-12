@@ -1,4 +1,8 @@
 <x-frontend-layout :seoData="$seoData">
+    <x-schema type="BreadcrumbList" :data="['items' => [
+        ['name' => 'Home', 'url' => app(\App\Services\SeoService::class)->homepageCanonical()],
+        ['name' => $category->getTranslation('name', app()->getLocale()), 'url' => $seoData['canonical']],
+    ]]" />
     {{-- Category Cinematic Header --}}
     <div style="background:linear-gradient(135deg, #111 0%, #333 100%);padding:40px 0;position:relative;overflow:hidden;margin-bottom:40px;">
         <div style="position:absolute;top:0;right:0;width:400px;height:400px;background:#000;opacity:0.05;border-radius:50%;filter:blur(80px);transform:translate(50%, -50%);"></div>
@@ -33,7 +37,8 @@
                                      onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 20px 40px rgba(0,0,0,0.06)'">
                                 <a href="{{ route('frontend.article.show', $post->slug) }}" style="display:block;aspect-ratio:21/9;position:relative;background:#eee;overflow:hidden;">
                                     @if($post->hasMedia('featured_image'))
-                                        <img src="{{ $post->getFirstMediaUrl('featured_image') }}" style="width:100%;height:100%;object-fit:cover;transition:transform 0.6s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                        @php $featuredMedia = $post->getFirstMedia('featured_image'); @endphp
+                                        <img src="{{ $featuredMedia->getUrl() }}" srcset="{{ $featuredMedia->getSrcset('webp') }}" sizes="(max-width: 768px) 100vw, 800px" width="{{ $featuredMedia->width }}" height="{{ $featuredMedia->height }}" alt="{{ $featuredMedia->getCustomProperty('alt') ?: $post->translate()?->title }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;transition:transform 0.6s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                                     @endif
                                     <div style="position:absolute;top:20px;left:20px;background:#000;color:#fff;font-size:11px;font-weight:900;text-transform:uppercase;padding:5px 12px;border-radius:4px;letter-spacing:0.1em;box-shadow:0 4px 10px rgba(0,0,0,0.3);">Featured</div>
                                 </a>
@@ -63,7 +68,8 @@
                                      onmouseout="this.style.background='transparent'">
                                 <a href="{{ route('frontend.article.show', $post->slug) }}" class="list-post-img">
                                     @if($post->hasMedia('featured_image'))
-                                        <img src="{{ $post->getFirstMediaUrl('featured_image') }}" style="transition:transform 0.4s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+                                    @php $featuredMedia = $post->getFirstMedia('featured_image'); @endphp
+                                    <img src="{{ $featuredMedia->getUrl() }}" srcset="{{ $featuredMedia->getSrcset('webp') }}" sizes="(max-width: 768px) 100vw, 400px" width="{{ $featuredMedia->width }}" height="{{ $featuredMedia->height }}" alt="{{ $featuredMedia->getCustomProperty('alt') ?: $post->translate()?->title }}" loading="lazy" decoding="async" style="transition:transform 0.4s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
                                     @endif
                                 </a>
                                 <div>

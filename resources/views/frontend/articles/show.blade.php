@@ -4,6 +4,12 @@
 @endphp
 
 <x-frontend-layout :seoData="$seoData">
+    <x-schema type="NewsArticle" :data="['post' => $post]" />
+    <x-schema type="BreadcrumbList" :data="['items' => [
+        ['name' => 'Home', 'url' => app(\App\Services\SeoService::class)->homepageCanonical()],
+        ['name' => $post->category->getTranslation('name', app()->getLocale()), 'url' => app(\App\Services\SeoService::class)->sectionCanonical($post->category->slug)],
+        ['name' => $translation->title, 'url' => $seoData['canonical']],
+    ]]" />
     {{-- Reading Progress Bar --}}
     <div style="position:fixed;top:0;left:0;width:100%;height:3px;z-index:9999;pointer-events:none;">
         <div id="readingProgress" style="height:100%;background:#000;width:0%;transition:width 0.1s ease;box-shadow:0 0 10px rgba(0,0,0,0.5);"></div>
@@ -25,6 +31,10 @@
                             <a href="{{ route('frontend.category.show', $post->category->slug) }}" style="color:inherit;text-decoration:none;opacity:0.7;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">
                                 {{ $post->category->getTranslation('name', app()->getLocale()) }}
                             </a>
+                            <span style="color:#ddd;">/</span>
+                            <span aria-current="page" style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                {{ $translation->title }}
+                            </span>
                         </nav>
 
                         <h1 style="font-family:'Merriweather',serif;font-size:42px;font-weight:900;color:#111;line-height:1.15;margin-bottom:24px;letter-spacing:-0.03em;">
@@ -152,10 +162,16 @@
 
                     {{-- Featured Image (Full Bleed) --}}
                     @if($post->hasMedia('featured_image'))
+                        @php $featuredMedia = $post->getFirstMedia('featured_image'); @endphp
                         <figure style="margin:0;">
                             <div style="width:100%;height:540px;overflow:hidden;position:relative;">
-                                <img src="{{ $post->getFirstMediaUrl('featured_image') }}"
-                                     alt="{{ $translation->title }}"
+                                <img src="{{ $featuredMedia->getUrl() }}"
+                                     srcset="{{ $featuredMedia->getSrcset('webp') }}"
+                                     sizes="(max-width: 800px) 100vw, 800px"
+                                     width="{{ $featuredMedia->width }}"
+                                     height="{{ $featuredMedia->height }}"
+                                     fetchpriority="high" decoding="async"
+                                     alt="{{ $featuredMedia->getCustomProperty('alt') ?: $translation->title }}"
                                      style="width:100%;height:100%;object-fit:cover;transition:transform 0.8s ease;"
                                      onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                                 <div style="position:absolute;inset:0;box-shadow:inset 0 -100px 100px -100px rgba(0,0,0,0.3);"></div>

@@ -82,12 +82,22 @@ class SeoService
         return $this->canonicalBase() . '/article/' . $slug;
     }
 
+    public function canonicalForArticle(Post $post): string
+    {
+        return $this->resolveCanonical($post->seoMeta?->canonical_url, $this->articleCanonical($post->slug));
+    }
+
     /**
      * Section/Category canonical from slug.
      */
     public function sectionCanonical(string $slug): string
     {
         return $this->canonicalBase() . '/section/' . $slug;
+    }
+
+    public function canonicalForSection(Category $category): string
+    {
+        return $this->resolveCanonical($category->seoMeta?->canonical_url, $this->sectionCanonical($category->slug));
     }
 
     /**
@@ -125,15 +135,23 @@ class SeoService
         $seoMeta     = $post->seoMeta;
 
         // Canonical: use manual override only if it is a valid absolute URL pointing to our domain
-        $autoCanonical = $this->articleCanonical($post->slug);
-        $canonical = $this->resolveCanonical($seoMeta?->canonical_url, $autoCanonical);
+        $canonical = $this->canonicalForArticle($post);
 
-        $title       = (!empty($seoMeta?->meta_title))       ? $seoMeta->meta_title       : ($translation?->title ?? config('app.name'));
-        $description = (!empty($seoMeta?->meta_description)) ? $seoMeta->meta_description : ($translation?->excerpt ?? '');
+        $title       = trim((string) ($seoMeta?->meta_title ?: $translation?->title ?: config('app.name', 'BizScoop')));
+        $description = $this->metaDescription(
+            $seoMeta?->meta_description,
+            $translation?->excerpt ?: $translation?->content,
+        );
         $robots      = (!empty($seoMeta?->robots))           ? $seoMeta->robots           : $this->defaultRobots('article');
         $ogImage     = (!empty($seoMeta?->og_image))         ? $seoMeta->og_image         : $post->getFirstMediaUrl('featured_image');
+        $ogTitle     = $seoMeta?->og_title ?: $title;
+        $ogDescription = $seoMeta?->og_description ?: $description;
+        $twitterCard = $seoMeta?->twitter_card ?: 'summary_large_image';
+        $ogType = 'article';
+        $publishedAt = $post->published_at;
+        $modifiedAt = $post->updated_at;
 
-        return compact('title', 'description', 'canonical', 'robots', 'ogImage');
+        return compact('title', 'description', 'canonical', 'robots', 'ogImage', 'ogTitle', 'ogDescription', 'twitterCard', 'ogType', 'publishedAt', 'modifiedAt');
     }
 
     /**
@@ -144,14 +162,23 @@ class SeoService
         $seoMeta  = $category->seoMeta;
         $locale   = app()->getLocale();
 
-        $autoCanonical = $this->sectionCanonical($category->slug);
-        $canonical = $this->resolveCanonical($seoMeta?->canonical_url, $autoCanonical);
+        $canonical = $this->canonicalForSection($category);
 
-        $title       = (!empty($seoMeta?->meta_title))       ? $seoMeta->meta_title       : $category->getTranslation('name', $locale);
-        $description = (!empty($seoMeta?->meta_description)) ? $seoMeta->meta_description : ($category->getTranslation('description', $locale) ?? '');
+        $categoryName = $category->getTranslation('name', $locale) ?: 'Business';
+        $title = trim((string) ($seoMeta?->meta_title ?: $categoryName . ' News | BizScoop'));
+        $description = $this->metaDescription(
+            $seoMeta?->meta_description,
+            $category->getTranslation('description', $locale)
+                ?: "The latest {$categoryName} news, analysis, and insights from BizScoop across the GCC and MENA.",
+        );
         $robots      = (!empty($seoMeta?->robots))           ? $seoMeta->robots           : $this->defaultRobots('section');
+        $ogImage     = $seoMeta?->og_image ?: $category->getFirstMediaUrl('category_image');
+        $ogTitle     = $seoMeta?->og_title ?: $title;
+        $ogDescription = $seoMeta?->og_description ?: $description;
+        $ogType      = 'website';
+        $twitterCard = $seoMeta?->twitter_card ?: 'summary_large_image';
 
-        return compact('title', 'description', 'canonical', 'robots');
+        return compact('title', 'description', 'canonical', 'robots', 'ogImage', 'ogTitle', 'ogDescription', 'ogType', 'twitterCard');
     }
 
     /**
@@ -159,13 +186,29 @@ class SeoService
      */
     public function forHomepage(): array
     {
-        $siteName    = Setting::get('site_name', config('app.name', 'BizScoopMENA'));
-        $title       = Setting::get('default_meta_title', $siteName);
-        $description = Setting::get('default_meta_description', '');
+        $siteName = trim((string) Setting::get('site_name', '')) ?: (config('app.name') ?: 'BizScoop');
+        $title = trim((string) Setting::get('default_meta_title', ''))
+            ?: 'BizScoop | GCC & MENA Business News, Finance & Insights';
+        $description = $this->metaDescription(
+            Setting::get('default_meta_description', ''),
+            'Read the latest business news, market analysis, and finance insights from across the GCC and MENA.',
+        );
         $canonical   = $this->homepageCanonical();
         $robots      = $this->defaultRobots('homepage');
 
         return compact('title', 'description', 'canonical', 'robots');
+    }
+
+    private function metaDescription(?string $description, ?string $fallback = null): string
+    {
+        $description = trim(strip_tags(html_entity_decode((string) $description, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        $description = Str::squish($description);
+        if ($description === '') {
+            $description = trim(strip_tags(html_entity_decode((string) $fallback, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            $description = Str::squish($description);
+        }
+
+        return Str::limit($description, 160, '');
     }
 
     /**
@@ -175,6 +218,16 @@ class SeoService
     {
         $canonical = $this->staticCanonical($routePath);
         $robots    = $this->defaultRobots('static');
+
+        $descriptions = [
+            'about-us' => 'Learn about BizScoop, our newsroom, and our coverage of business, markets, and the economy across the GCC and MENA.',
+            'editorial-standards' => 'Read the editorial principles that guide BizScoop reporting, sourcing, corrections, and coverage.',
+            'advertise-with-us' => 'Explore advertising and partnership opportunities with BizScoop and reach business readers across the GCC and MENA.',
+            'careers' => 'Explore newsroom and business media opportunities at BizScoop, including current openings across our team.',
+            'contact-us' => 'Contact the BizScoop team with editorial questions, feedback, advertising inquiries, or partnership requests.',
+            'privacy-policy' => 'Learn how BizScoop handles personal information, cookies, and privacy when you use our website.',
+        ];
+        $description = $description ?: ($descriptions[$routePath] ?? Setting::get('default_meta_description', ''));
 
         return compact('title', 'description', 'canonical', 'robots');
     }
@@ -550,8 +603,19 @@ class SeoService
     {
         if (!empty($manual) && filter_var($manual, FILTER_VALIDATE_URL)) {
             $base = $this->canonicalBase();
-            // Accept if starts with our base (handles https://bizscoopmena.com/...)
-            if (Str::startsWith($manual, $base)) {
+            $baseParts = parse_url($base);
+            $manualParts = parse_url($manual);
+
+            if (
+                is_array($baseParts)
+                && is_array($manualParts)
+                && isset($baseParts['scheme'], $baseParts['host'], $manualParts['scheme'], $manualParts['host'])
+                && Str::lower($manualParts['scheme']) === Str::lower($baseParts['scheme'])
+                && Str::lower($manualParts['host']) === Str::lower($baseParts['host'])
+                && ($manualParts['port'] ?? null) === ($baseParts['port'] ?? null)
+                && !isset($manualParts['query'])
+                && !isset($manualParts['fragment'])
+            ) {
                 return rtrim($manual, '/') ?: $manual;
             }
         }

@@ -9,6 +9,7 @@ use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class PostController extends Controller
 {
@@ -61,6 +62,16 @@ class PostController extends Controller
             'status' => 'required|in:draft,published,scheduled',
             'type' => 'required|in:article,news,magazine',
             'published_at' => 'nullable|date',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:500',
+            'meta_keywords' => 'nullable|string|max:255',
+            'canonical_url' => 'nullable|url|max:255',
+            'robots' => ['nullable', Rule::in(['index,follow', 'noindex,follow', 'noindex,nofollow'])],
+            'og_title' => 'nullable|string|max:255',
+            'og_description' => 'nullable|string|max:500',
+            'og_image' => 'nullable|url|max:255',
+            'twitter_card' => ['nullable', Rule::in(['summary', 'summary_large_image'])],
+            'focus_keyword' => 'nullable|string|max:255',
         ]);
 
         $post = Post::create([
@@ -105,7 +116,7 @@ class PostController extends Controller
         }
 
         // SEO Meta — save provided fields + auto-generate canonical if missing
-        $rawSeo = $request->only(['meta_title', 'meta_description', 'meta_keywords', 'canonical_url', 'og_title', 'og_description', 'robots', 'focus_keyword']);
+        $rawSeo = $request->only(['meta_title', 'meta_description', 'meta_keywords', 'canonical_url', 'og_title', 'og_description', 'og_image', 'twitter_card', 'robots', 'focus_keyword']);
         $seoFields = [];
         foreach ($rawSeo as $key => $val) {
             if (is_string($val)) {
@@ -157,6 +168,16 @@ class PostController extends Controller
             'author_id' => 'required|exists:users,id',
             'status' => 'required|in:draft,published,scheduled',
             'type' => 'required|in:article,news,magazine',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:500',
+            'meta_keywords' => 'nullable|string|max:255',
+            'canonical_url' => 'nullable|url|max:255',
+            'robots' => ['nullable', Rule::in(['index,follow', 'noindex,follow', 'noindex,nofollow'])],
+            'og_title' => 'nullable|string|max:255',
+            'og_description' => 'nullable|string|max:500',
+            'og_image' => 'nullable|url|max:255',
+            'twitter_card' => ['nullable', Rule::in(['summary', 'summary_large_image'])],
+            'focus_keyword' => 'nullable|string|max:255',
         ]);
 
         $post->update([
@@ -196,7 +217,7 @@ class PostController extends Controller
         }
 
         // SEO Meta — save provided fields + auto-generate canonical if missing
-        $rawSeo = $request->only(['meta_title', 'meta_description', 'meta_keywords', 'canonical_url', 'og_title', 'og_description', 'robots', 'focus_keyword']);
+        $rawSeo = $request->only(['meta_title', 'meta_description', 'meta_keywords', 'canonical_url', 'og_title', 'og_description', 'og_image', 'twitter_card', 'robots', 'focus_keyword']);
         $seoFields = [];
         foreach ($rawSeo as $key => $val) {
             if (is_string($val)) {

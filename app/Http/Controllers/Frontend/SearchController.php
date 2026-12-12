@@ -13,6 +13,7 @@ class SearchController extends Controller
 {
     public function index(Request $request, SeoService $seo)
     {
+        $request->validate(['q' => 'nullable|string|max:100']);
         $query = $request->input('q');
 
         if (empty($query)) {
@@ -44,6 +45,7 @@ class SearchController extends Controller
 
     public function live(Request $request)
     {
+        $request->validate(['q' => 'nullable|string|max:100']);
         $query = $request->input('q');
 
         if (strlen($query) < 2) {

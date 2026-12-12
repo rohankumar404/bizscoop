@@ -5,7 +5,9 @@
     @endpush
 
     <div class="wrap" style="padding-top:14px;padding-bottom:28px;">
-        <h1 class="sr-only">Bizscoop - High-Integrity Business Journalism, Global Markets & MENA Economy</h1>
+        <h1 style="font-size:16px;font-weight:700;color:#333;line-height:1.4;margin:0 0 10px;">
+            Business News, Markets &amp; Insights Across the GCC and MENA
+        </h1>
 
         {{-- ═══════════════════════════════════════════
         PROFESSIONAL HERO SLIDER — 4 BOXES
@@ -218,7 +220,7 @@
                                    :class="{ active: idx === box1Idx }"
                                    style="display:block;height:100%;">
                                     <template x-if="post.image">
-                                        <img :src="post.image" :alt="post.title" loading="lazy">
+                                        <img :src="post.image" :srcset="post.image_srcset || null" sizes="(max-width: 768px) 100vw, 60vw" :width="post.image_width || null" :height="post.image_height || null" :alt="post.image_alt || post.title" loading="eager" fetchpriority="high" decoding="async">
                                     </template>
                                     <template x-if="!post.image">
                                         <div class="hero-img-fallback">
@@ -289,7 +291,7 @@
                                    :class="{ active: idx === box2Idx }"
                                    style="display:block;height:100%;">
                                     <template x-if="post.image">
-                                        <img :src="post.image" :alt="post.title" loading="lazy">
+                                        <img :src="post.image" :srcset="post.image_srcset || null" sizes="(max-width: 768px) 100vw, 40vw" :width="post.image_width || null" :height="post.image_height || null" :alt="post.image_alt || post.title" loading="lazy" decoding="async">
                                     </template>
                                     <template x-if="!post.image">
                                         <div class="hero-img-fallback"></div>
@@ -339,7 +341,7 @@
                                    :class="{ active: idx === box3Idx }"
                                    style="display:block;height:100%;">
                                     <template x-if="post.image">
-                                        <img :src="post.image" :alt="post.title" loading="lazy">
+                                        <img :src="post.image" :srcset="post.image_srcset || null" sizes="(max-width: 768px) 100vw, 40vw" :width="post.image_width || null" :height="post.image_height || null" :alt="post.image_alt || post.title" loading="lazy" decoding="async">
                                     </template>
                                     <template x-if="!post.image">
                                         <div class="hero-img-fallback"></div>
@@ -389,7 +391,7 @@
                                    :class="{ active: idx === box4Idx }"
                                    style="display:block;height:100%;">
                                     <template x-if="post.image">
-                                        <img :src="post.image" :alt="post.title" loading="lazy">
+                                        <img :src="post.image" :srcset="post.image_srcset || null" sizes="(max-width: 768px) 100vw, 40vw" :width="post.image_width || null" :height="post.image_height || null" :alt="post.image_alt || post.title" loading="lazy" decoding="async">
                                     </template>
                                     <template x-if="!post.image">
                                         <div class="hero-img-fallback"></div>

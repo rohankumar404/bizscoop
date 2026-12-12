@@ -38,6 +38,7 @@ class SettingController extends Controller
         }
 
         Cache::forget('global_settings');
+        Cache::forget('seo_canonical_base');
 
         return redirect()->back()->with('success', 'Settings updated successfully.');
     }
@@ -53,6 +54,7 @@ class SettingController extends Controller
         $setting->update(['value' => null]);
         
         Cache::forget('global_settings');
+        Cache::forget('seo_canonical_base');
         
         return redirect()->back()->with('success', ucfirst(str_replace('_', ' ', $key)) . ' removed successfully.');
     }

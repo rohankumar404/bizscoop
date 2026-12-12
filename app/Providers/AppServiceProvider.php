@@ -107,6 +107,7 @@ config([
             // Helper: map a post to a simple array for Alpine.js
             $mapPost = function ($p) {
                 $translated = $p->translate(app()->getLocale());
+                $featuredMedia = $p->getFirstMedia('featured_image');
                 return [
                     'id'       => $p->id,
                     'title'    => $translated?->title ?? '',
@@ -114,7 +115,11 @@ config([
                     'category' => $p->category?->getTranslation('name', app()->getLocale()) ?? '',
                     'author'   => $p->author?->name ?? 'Admin',
                     'date'     => $p->published_at?->format('M d, Y') ?? '',
-                    'image'    => $p->getFirstMediaUrl('featured_image') ?: null,
+                    'image'    => $featuredMedia?->getUrl() ?: null,
+                    'image_srcset' => $featuredMedia?->getSrcset('webp'),
+                    'image_width' => $featuredMedia?->width,
+                    'image_height' => $featuredMedia?->height,
+                    'image_alt' => $featuredMedia?->getCustomProperty('alt') ?: $translated?->title,
                     'excerpt'  => $translated?->excerpt ?? '',
                 ];
             };

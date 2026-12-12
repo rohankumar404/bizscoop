@@ -76,6 +76,27 @@
                             <label class="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2">Meta Description</label>
                             <textarea name="meta_description" rows="5" class="w-full px-4 py-3 bg-[#F8F8F8] border-none text-sm focus:ring-1 focus:ring-black">{{ old('meta_description', $seo?->meta_description ?? '') }}</textarea>
                         </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2">Social Title</label>
+                                <input type="text" name="og_title" value="{{ old('og_title', $seo?->og_title ?? '') }}" class="w-full px-4 py-3 bg-[#F8F8F8] border-none text-sm focus:ring-1 focus:ring-black">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2">Social Image URL</label>
+                                <input type="url" name="og_image" value="{{ old('og_image', $seo?->og_image ?? '') }}" placeholder="https://..." class="w-full px-4 py-3 bg-[#F8F8F8] border-none text-sm focus:ring-1 focus:ring-black">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2">Social Description</label>
+                                <textarea name="og_description" rows="3" class="w-full px-4 py-3 bg-[#F8F8F8] border-none text-sm focus:ring-1 focus:ring-black">{{ old('og_description', $seo?->og_description ?? '') }}</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2">X Card Format</label>
+                                <select name="twitter_card" class="w-full px-4 py-3 bg-[#F8F8F8] border-none text-sm focus:ring-1 focus:ring-black">
+                                    <option value="summary_large_image" {{ ($seo?->twitter_card ?? 'summary_large_image') === 'summary_large_image' ? 'selected' : '' }}>Large image</option>
+                                    <option value="summary" {{ ($seo?->twitter_card ?? '') === 'summary' ? 'selected' : '' }}>Summary</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

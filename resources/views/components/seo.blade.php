@@ -2,9 +2,14 @@
     'title'       => null,
     'description' => null,
     'ogImage'     => null,
+    'ogTitle'     => null,
+    'ogDescription' => null,
     'canonical'   => null,
     'robots'      => null,
     'ogType'      => 'website',
+    'twitterCard' => 'summary_large_image',
+    'publishedAt' => null,
+    'modifiedAt'  => null,
 ])
 
 @php
@@ -25,6 +30,13 @@
 
     // ── OG Image ─────────────────────────────────────────────────
     $displayOgImage = $ogImage ?: (setting('site_logo') ? Storage::url(setting('site_logo')) : '');
+    $displayOgTitle = $ogTitle ?: $displayTitle;
+    $displayOgDescription = $ogDescription ?: $displayDescription;
+    $twitterHandle = null;
+    if (setting('social_twitter')) {
+        $twitterPath = trim(parse_url(setting('social_twitter'), PHP_URL_PATH) ?? '', '/');
+        $twitterHandle = $twitterPath ? '@' . ltrim(basename($twitterPath), '@') : null;
+    }
 @endphp
 
 <title>{{ $displayTitle }}</title>
@@ -39,20 +51,26 @@
 <!-- Open Graph / Facebook -->
 <meta property="og:type"        content="{{ $ogType }}">
 <meta property="og:url"         content="{{ $displayCanonical }}">
-<meta property="og:title"       content="{{ $displayTitle }}">
-<meta property="og:description" content="{{ $displayDescription }}">
+<meta property="og:title"       content="{{ $displayOgTitle }}">
+<meta property="og:description" content="{{ $displayOgDescription }}">
 <meta property="og:image"       content="{{ $displayOgImage }}">
 <meta property="og:site_name"   content="{{ $siteName }}">
+@if($ogType === 'article' && $publishedAt)
+<meta property="article:published_time" content="{{ $publishedAt->toIso8601String() }}">
+@endif
+@if($ogType === 'article' && $modifiedAt)
+<meta property="article:modified_time" content="{{ $modifiedAt->toIso8601String() }}">
+@endif
 @if(!$ogImage && setting('site_logo_alt'))
 <meta property="og:image:alt"   content="{{ setting('site_logo_alt') }}">
 @endif
 
 <!-- Twitter -->
-<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:card"        content="{{ $twitterCard }}">
 <meta name="twitter:url"         content="{{ $displayCanonical }}">
-<meta name="twitter:title"       content="{{ $displayTitle }}">
-<meta name="twitter:description" content="{{ $displayDescription }}">
+<meta name="twitter:title"       content="{{ $displayOgTitle }}">
+<meta name="twitter:description" content="{{ $displayOgDescription }}">
 <meta name="twitter:image"       content="{{ $displayOgImage }}">
-@if(setting('social_twitter'))
-<meta name="twitter:site" content="{{ setting('social_twitter') }}">
+@if($twitterHandle)
+<meta name="twitter:site" content="{{ $twitterHandle }}">
 @endif

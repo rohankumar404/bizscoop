@@ -47,7 +47,7 @@ class SitemapController extends Controller
             Category::where('is_active', true)->get()->each(function ($category) use ($sitemap, $seo) {
                 if ($seo->sectionInSitemap($category)) {
                     $sitemap->add(
-                        Url::create($seo->sectionCanonical($category->slug))
+                        Url::create($seo->canonicalForSection($category))
                            ->setPriority(0.8)
                            ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
                     );
@@ -65,7 +65,7 @@ class SitemapController extends Controller
                 ->each(function ($post) use ($sitemap, $seo) {
                     if ($seo->articleInSitemap($post)) {
                         $sitemap->add(
-                            Url::create($seo->articleCanonical($post->slug))
+                            Url::create($seo->canonicalForArticle($post))
                                ->setPriority(0.7)
                                ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY)
                                ->setLastModificationDate($post->updated_at)

@@ -16,8 +16,5 @@ Disallow: /email/verification-notification
 # Block API endpoints
 Disallow: /api/
 
-# Block storage/internal paths
-Disallow: /storage/
-
 # Sitemap
 Sitemap: https://bizscoopmena.com/sitemap.xml

@@ -27,8 +27,14 @@
         $_title      = $title      ?? ($seoData['title']       ?? null);
         $_desc       = $description ?? ($seoData['description'] ?? null);
         $_ogImage    = $ogImage    ?? ($seoData['ogImage']     ?? null);
+        $_ogTitle    = $seoData['ogTitle'] ?? null;
+        $_ogDescription = $seoData['ogDescription'] ?? null;
+        $_ogType     = $seoData['ogType'] ?? 'website';
+        $_twitterCard = $seoData['twitterCard'] ?? 'summary_large_image';
+        $_publishedAt = $seoData['publishedAt'] ?? null;
+        $_modifiedAt = $seoData['modifiedAt'] ?? null;
     @endphp
-    <x-seo :title="$_title" :description="$_desc" :ogImage="$_ogImage" :canonical="$_canonical" :robots="$_robots" />
+    <x-seo :title="$_title" :description="$_desc" :ogImage="$_ogImage" :ogTitle="$_ogTitle" :ogDescription="$_ogDescription" :ogType="$_ogType" :twitterCard="$_twitterCard" :publishedAt="$_publishedAt" :modifiedAt="$_modifiedAt" :canonical="$_canonical" :robots="$_robots" />
     @if(setting('site_favicon'))
         <link rel="icon" type="image/x-icon" href="{{ Storage::url(setting('site_favicon')) }}">
     @endif
@@ -909,7 +915,7 @@
                                     </svg>
                                 </button>
                                 <div class="nav-dropdown" role="menu" aria-label="User menu" style="right: 0; left: auto; min-width: 180px;">
-                                    @if(auth()->user()->email === 'admin@bizscoop.com' || auth()->user()->hasRole('admin') || str_contains(auth()->user()->email, 'admin'))
+                                    @if(auth()->user()->hasRole('admin'))
                                         <a href="{{ route('admin.dashboard') }}" class="dropdown-item" role="menuitem">
                                             <span>Admin Panel</span>
                                             <svg class="di-arrow" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true" style="width: 10px; height: 10px;">
