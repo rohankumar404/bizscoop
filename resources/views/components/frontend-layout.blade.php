@@ -263,7 +263,10 @@
             this.newsletterLoading = false;
         }
     }
-}" x-init="setTimeout(() => { siteLoaded = true }, 700)" style="background: #fff !important;">
+}" x-init="setTimeout(() => { siteLoaded = true }, 700)"
+   x-effect="document.body.style.overflow = (mobileMenuOpen || searchOpen) ? 'hidden' : ''"
+   @keydown.escape.window="mobileMenuOpen = false; searchOpen = false;"
+   style="background: #fff !important;">
 
     {{-- ════ GLOBAL PRELOADER ════ --}}
     <div x-show="!siteLoaded" x-transition.opacity.duration.400ms
@@ -607,19 +610,40 @@
                 backdrop-filter: blur(3px);
             }
 
-            /* ── MOBILE PANEL ── */
+            /* ── RIGHT SIDEBAR DRAWER ── */
             .mobile-menu-panel {
                 display: flex;
                 position: fixed;
                 top: 0;
-                left: 0;
-                width: 300px;
-                max-width: 85vw;
+                right: 0;
+                left: auto;
+                width: 320px;
+                max-width: 88vw;
                 height: 100%;
                 background: #111;
+                border-left: 1px solid #242424;
+                box-shadow: -12px 0 40px rgba(0, 0, 0, 0.5);
                 z-index: 10001; /* Higher than overlay */
                 overflow-y: auto;
                 flex-direction: column;
+                scrollbar-width: thin;
+                scrollbar-color: #333 #111;
+            }
+            .mobile-menu-panel::-webkit-scrollbar {
+                width: 6px;
+            }
+            .mobile-menu-panel::-webkit-scrollbar-track {
+                background: #111;
+            }
+            .mobile-menu-panel::-webkit-scrollbar-thumb {
+                background: #333;
+                border-radius: 3px;
+            }
+            .drawer-closed-right {
+                transform: translateX(100%);
+            }
+            .drawer-open-right {
+                transform: translateX(0);
             }
 
             .mobile-panel-header {
@@ -628,7 +652,7 @@
                 justify-content: space-between;
                 padding: 16px 20px;
                 background: #000;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                border-bottom: 1px solid rgba(255, 255, 255, 0.12);
                 flex-shrink: 0;
             }
 
@@ -644,21 +668,21 @@
             .mobile-close-btn {
                 width: 34px;
                 height: 34px;
-                background: rgba(0, 0, 0, 0.25);
-                border: none;
+                background: rgba(255, 255, 255, 0.08);
+                border: 1px solid rgba(255, 255, 255, 0.12);
                 border-radius: 4px;
                 color: #fff;
                 cursor: pointer;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 20px;
+                font-size: 16px;
                 line-height: 1;
                 transition: background 0.15s;
             }
 
             .mobile-close-btn:hover {
-                background: rgba(0, 0, 0, 0.45);
+                background: rgba(255, 255, 255, 0.2);
             }
 
             .mobile-nav-list {
@@ -696,7 +720,8 @@
 
             .mobile-nav-link.home-link {
                 color: #fff;
-                border-left: 3px solid #000;
+                border-left: 3px solid #fff;
+                background: #181818;
             }
 
             .mobile-chevron {
@@ -739,7 +764,7 @@
 
             .mobile-sub-link::before {
                 content: '›';
-                color: #000;
+                color: #888;
                 font-size: 14px;
                 font-weight: 900;
             }
@@ -950,7 +975,8 @@
 
                         {{-- Hamburger --}}
                         @if($headerCategories->count() > 8)
-                            <button class="nav-hamburger" id="nav-hamburger-btn" aria-label="Open menu" aria-expanded="false"
+                            <button class="nav-hamburger" id="nav-hamburger-btn" aria-label="Open menu"
+                                :aria-expanded="mobileMenuOpen.toString()"
                                 aria-controls="mobile-menu-panel"
                                 @click="mobileMenuOpen = true"
                                 style="border-left: 1px solid rgba(255, 255, 255, 0.14); display: flex;">
@@ -960,7 +986,8 @@
                                 </svg>
                             </button>
                         @else
-                            <button class="nav-hamburger lg:hidden" id="nav-hamburger-btn" aria-label="Open menu" aria-expanded="false"
+                            <button class="nav-hamburger lg:hidden" id="nav-hamburger-btn" aria-label="Open menu"
+                                :aria-expanded="mobileMenuOpen.toString()"
                                 aria-controls="mobile-menu-panel"
                                 @click="mobileMenuOpen = true"
                                 style="border-left: 1px solid rgba(255, 255, 255, 0.14); display: flex;">
@@ -990,32 +1017,34 @@
              @click="mobileMenuOpen = false"
              x-cloak></div>
 
-        {{-- ── MOBILE PANEL ── --}}
+        {{-- ── RIGHT SIDEBAR PANEL ── --}}
         <div class="mobile-menu-panel" 
              id="mobile-menu-panel" 
              role="dialog" 
              aria-modal="true"
-             aria-label="Mobile Navigation"
+             aria-label="Site Navigation"
              x-show="mobileMenuOpen"
              x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="-translate-x-full"
-             x-transition:enter-end="translate-x-0"
+             x-transition:enter-start="drawer-closed-right"
+             x-transition:enter-end="drawer-open-right"
              x-transition:leave="transition ease-in duration-300"
-             x-transition:leave-start="translate-x-0"
-             x-transition:leave-end="-translate-x-full"
+             x-transition:leave-start="drawer-open-right"
+             x-transition:leave-end="drawer-closed-right"
              x-cloak>
 
             <div class="mobile-panel-header">
-                @if(setting('site_logo'))
-                    <img src="{{ Storage::url(setting('site_logo')) }}"
-                        alt="{{ setting('site_logo_alt', setting('site_name', 'Bizscoop') . ' Logo') }}"
-                        style="height:32px;width:auto;object-fit:contain;">
-                @else
-                    <div class="mobile-panel-logo" style="font-family:'Merriweather',serif;font-style:normal;letter-spacing:0.05em;line-height:1.2;">
-                        <span style="font-weight:300;font-size:10px;display:block;color:#aaa;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:2px;">MENA</span>
-                        <span style="font-weight:900;font-size:18px;text-transform:uppercase;color:#fff;">BIZSCOOP</span>
-                    </div>
-                @endif
+                <a href="{{ route('frontend.home') }}" style="display:flex;align-items:center;text-decoration:none;">
+                    @if(setting('site_footer_logo'))
+                        <img src="{{ Storage::url(setting('site_footer_logo')) }}"
+                            alt="{{ setting('site_footer_logo_alt', setting('site_name', 'Bizscoop') . ' Logo') }}"
+                            style="height:28px;width:auto;object-fit:contain;">
+                    @else
+                        <div class="mobile-panel-logo" style="font-family:'Merriweather',serif;font-style:normal;letter-spacing:0.05em;line-height:1.2;">
+                            <span style="font-weight:300;font-size:10px;display:block;color:#aaa;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:2px;">MENA</span>
+                            <span style="font-weight:900;font-size:18px;text-transform:uppercase;color:#fff;">BIZSCOOP</span>
+                        </div>
+                    @endif
+                </a>
                 <button class="mobile-close-btn" id="mobile-close-btn" aria-label="Close menu" @click="mobileMenuOpen = false">✕</button>
             </div>
 
@@ -1148,38 +1177,7 @@
                     }
                 });
 
-                // ── Mobile menu ──
-                const hamburger = document.getElementById('nav-hamburger-btn');
-                const closeBtn = document.getElementById('mobile-close-btn');
-                const overlay = document.getElementById('mobile-overlay');
-                const panel = document.getElementById('mobile-menu-panel');
-
-                const openMobile = () => {
-                    panel.classList.add('open');
-                    overlay.classList.add('visible');
-                    hamburger.setAttribute('aria-expanded', 'true');
-                    document.body.style.overflow = 'hidden';
-                    closeBtn.focus();
-                };
-
-                const closeMobile = () => {
-                    panel.classList.remove('open');
-                    overlay.classList.remove('visible');
-                    hamburger.setAttribute('aria-expanded', 'false');
-                    document.body.style.overflow = '';
-                    hamburger.focus();
-                };
-
-                hamburger.addEventListener('click', openMobile);
-                closeBtn.addEventListener('click', closeMobile);
-                overlay.addEventListener('click', closeMobile);
-
-                // Escape key closes mobile menu
-                document.addEventListener('keydown', e => {
-                    if (e.key === 'Escape' && panel.classList.contains('open')) closeMobile();
-                });
-
-                // ── Mobile accordion ──
+                // ── Mobile/Sidebar accordion ──
                 const accordions = document.querySelectorAll('[data-accordion]');
                 accordions.forEach(acc => {
                     const trigger = acc.querySelector('[data-accordion-trigger]');
@@ -1631,27 +1629,142 @@
     </div>{{-- /#app --}}
 
     {{-- Search Overlay --}}
-    <div x-show="searchOpen" x-transition:enter="transition duration-150" x-transition:enter-start="opacity-0"
+    <style>
+        .search-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(4px);
+            z-index: 99999;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 88px 16px 24px;
+            overflow-y: auto;
+        }
+        .search-modal-card {
+            background: #fff;
+            width: 100%;
+            max-width: 660px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.45);
+            border-top: 4px solid #000;
+        }
+        .search-live-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            text-decoration: none;
+            color: #111;
+            transition: background 0.15s ease;
+        }
+        .search-live-item:hover {
+            background: #f7f7f7;
+        }
+        .search-live-item:last-child {
+            border-bottom: none;
+        }
+        .search-card-closed {
+            opacity: 0;
+            transform: translateY(-14px) scale(0.96);
+        }
+        .search-card-open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    </style>
+    <div x-show="searchOpen"
+        class="search-modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search BizScoop"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0"
         x-transition:enter-end="opacity-100"
-        style="position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding-top:80px;"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
         @click.self="searchOpen = false"
+        x-data="{
+            q: '',
+            results: [],
+            searching: false,
+            timer: null,
+            fetchLive() {
+                clearTimeout(this.timer);
+                if (this.q.trim().length < 2) {
+                    this.results = [];
+                    this.searching = false;
+                    return;
+                }
+                this.searching = true;
+                this.timer = setTimeout(async () => {
+                    try {
+                        const res = await fetch('{{ route('frontend.search.live') }}?q=' + encodeURIComponent(this.q.trim()), {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            this.results = data.results || [];
+                        }
+                    } catch (e) {
+                        this.results = [];
+                    } finally {
+                        this.searching = false;
+                    }
+                }, 220);
+            }
+        }"
         x-effect="if (searchOpen) { $nextTick(() => { $refs.searchInput.focus(); }) }"
         x-cloak>
-        <div
-            style="background:#fff;width:100%;max-width:640px;margin:0 16px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,0.4);">
-            <form action="{{ route('frontend.search') }}" method="GET" style="display:flex;align-items:stretch;height:52px;border:2.5px solid #000;border-radius:0px;overflow:hidden;background:#fff;width:100%;">
-                <input name="q" type="text" x-ref="searchInput" placeholder="Search articles, topics, people…"
-                    style="flex:1;border:none;padding:0 16px;font-size:15px;font-weight:600;outline:none;color:#111;height:100%;background:#fff;">
-                <button type="submit"
-                    style="background:#000;color:#fff;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.1em;padding:0 24px;border:none;cursor:pointer;height:100%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    Search
+        <div class="search-modal-card"
+            x-show="searchOpen"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="search-card-closed"
+            x-transition:enter-end="search-card-open">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 22px;background:#fafafa;border-bottom:1px solid #eee;">
+                <span style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:0.16em;color:#555;">Search BizScoop</span>
+                <button type="button" @click="searchOpen = false"
+                    style="font-size:10px;color:#666;text-transform:uppercase;letter-spacing:0.12em;background:#fff;border:1px solid #e5e5e5;border-radius:4px;padding:5px 10px;cursor:pointer;font-weight:800;display:flex;align-items:center;gap:5px;transition:all 0.15s;"
+                    onmouseover="this.style.color='#000';this.style.borderColor='#000'" onmouseout="this.style.color='#666';this.style.borderColor='#e5e5e5'">
+                    <span>✕ Close</span>
                 </button>
-            </form>
-            <button @click="searchOpen = false"
-                style="margin-top:16px;font-size:10px;color:#777;text-transform:uppercase;letter-spacing:0.15em;background:none;border:none;cursor:pointer;font-weight:800;display:flex;align-items:center;gap:4px;"
-                onmouseover="this.style.color='#000'" onmouseout="this.style.color='#777'">
-                ✕ Close
-            </button>
+            </div>
+
+            <div style="padding:20px 22px;">
+                <form action="{{ route('frontend.search') }}" method="GET" style="display:flex;align-items:stretch;height:50px;border:2px solid #000;border-radius:4px;overflow:hidden;background:#fff;width:100%;">
+                    <input name="q" type="text" x-ref="searchInput" x-model="q" @input="fetchLive()" placeholder="Search articles, topics, sections…"
+                        style="flex:1;border:none;padding:0 16px;font-size:15px;font-weight:600;outline:none;color:#111;height:100%;background:#fff;">
+                    <button type="submit"
+                        style="background:#000;color:#fff;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.1em;padding:0 24px;border:none;cursor:pointer;height:100%;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 0.15s;"
+                        onmouseover="this.style.background='#222'" onmouseout="this.style.background='#000'">
+                        Search
+                    </button>
+                </form>
+
+                {{-- Live Results --}}
+                <div x-show="q.trim().length >= 2" style="margin-top:14px;border:1px solid #eee;border-radius:4px;overflow:hidden;background:#fff;">
+                    <template x-if="searching">
+                        <div style="padding:14px 16px;font-size:12px;color:#888;font-weight:600;">Searching…</div>
+                    </template>
+                    <template x-if="!searching && results.length === 0">
+                        <div style="padding:14px 16px;font-size:12px;color:#888;">No instant matches. Press Enter to run a full search.</div>
+                    </template>
+                    <template x-for="item in results" :key="item.url">
+                        <a :href="item.url" class="search-live-item">
+                            <div style="min-width:0;">
+                                <div style="font-size:13px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" x-text="item.title"></div>
+                                <div style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-top:2px;" x-text="item.category ? item.type + ' • ' + item.category : item.type"></div>
+                            </div>
+                            <span style="font-size:12px;color:#999;flex-shrink:0;">→</span>
+                        </a>
+                    </template>
+                </div>
+            </div>
         </div>
     </div>
 

@@ -19,7 +19,10 @@ class ProfileTest extends TestCase
     {
         $this->actingAs(User::factory()->create())
             ->get('/dashboard')
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('dash-hero-stats')
+            ->assertSee('search-modal-overlay')
+            ->assertSee('drawer-closed-right');
     }
 
     public function test_user_can_update_their_dashboard_settings(): void

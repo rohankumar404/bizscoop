@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
             headers: Request::HEADER_X_FORWARDED_PROTO,
         );
 
+        $middleware->redirectUsersTo(fn () => route('frontend.profile.dashboard'));
+
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
         ]);

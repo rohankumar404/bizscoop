@@ -28,4 +28,13 @@ class RegistrationTest extends TestCase
         $this->assertAuthenticated();
         $response->assertRedirect(route('frontend.profile.dashboard', absolute: false));
     }
+
+    public function test_authenticated_users_visiting_register_redirect_to_dashboard(): void
+    {
+        $user = \App\Models\User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/register');
+
+        $response->assertRedirect(route('frontend.profile.dashboard'));
+    }
 }

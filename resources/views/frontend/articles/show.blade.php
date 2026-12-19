@@ -15,49 +15,79 @@
         <div id="readingProgress" style="height:100%;background:#000;width:0%;transition:width 0.1s ease;box-shadow:0 0 10px rgba(0,0,0,0.5);"></div>
     </div>
 
-    <div class="wrap" style="padding-top:28px;padding-bottom:50px;">
+    <div class="wrap" style="padding-top:16px;padding-bottom:50px;">
+        <style>
+            .article-header-block {
+                padding: 20px 28px 14px 28px;
+                background: linear-gradient(to bottom, #fafafa, #fff);
+            }
+            .article-featured-media {
+                width: 100%;
+                height: clamp(220px, 44vh, 430px);
+                overflow: hidden;
+                position: relative;
+                background: #f5f5f5;
+            }
+            .article-body-pad {
+                padding: 28px 32px;
+            }
+            .article-footer-pad {
+                padding: 0 32px 32px 32px;
+            }
+            .article-related-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+            }
+            @media (max-width: 767px) {
+                .article-header-block { padding: 16px 16px 12px 16px; }
+                .article-body-pad { padding: 20px 16px; }
+                .article-footer-pad { padding: 0 16px 24px 16px; }
+                .article-related-grid { grid-template-columns: 1fr; }
+            }
+        </style>
         <div class="flex gap-8 home-main-layout">
 
             {{-- ─────────────── MAIN ARTICLE ─────────────── --}}
             <div class="home-main-column" style="flex:1;min-width:0;">
                 <article style="background:#fff;box-shadow:0 10px 30px rgba(0,0,0,0.05);border-radius:8px;overflow:hidden;">
                     
-                    {{-- Article Header (Cinematic) --}}
-                    <div style="padding:40px 40px 20px 40px;background:linear-gradient(to bottom, #fafafa, #fff);">
+                    {{-- Article Header (Compact & Engaging Above-the-Fold) --}}
+                    <div class="article-header-block">
                         {{-- Breadcrumb --}}
-                        <nav style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#000;margin-bottom:20px;display:flex;align-items:center;gap:8px;">
+                        <nav style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#000;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                             <a href="{{ route('frontend.home') }}" style="color:inherit;text-decoration:none;opacity:0.7;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">Home</a>
                             <span style="color:#ddd;">/</span>
                             <a href="{{ route('frontend.category.show', $post->category->slug) }}" style="color:inherit;text-decoration:none;opacity:0.7;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">
                                 {{ $post->category->getTranslation('name', app()->getLocale()) }}
                             </a>
                             <span style="color:#ddd;">/</span>
-                            <span aria-current="page" style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                            <span aria-current="page" style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:0.55;">
                                 {{ $translation->title }}
                             </span>
                         </nav>
 
-                        <h1 style="font-family:'Merriweather',serif;font-size:42px;font-weight:900;color:#111;line-height:1.15;margin-bottom:24px;letter-spacing:-0.03em;">
+                        <h1 style="font-family:'Merriweather',serif;font-size:clamp(24px,2.2vw,31px);font-weight:900;color:#111;line-height:1.2;margin:0 0 12px 0;letter-spacing:-0.025em;">
                             {{ $translation->title }}
                         </h1>
 
-                        {{-- Premium Meta Bar --}}
-                        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:20px;border-top:1px solid #f0f0f0;">
-                            <div style="display:flex;align-items:center;gap:12px;">
-                                <div style="width:44px;height:44px;border-radius:12px;background:#f0f0f0;overflow:hidden;flex-shrink:0;box-shadow:0 4px 10px rgba(0,0,0,0.05);">
+                        {{-- Unified Meta, Interactions & Share Bar --}}
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid #f0f0f0;">
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <div style="width:36px;height:36px;border-radius:10px;background:#f0f0f0;overflow:hidden;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
                                     @if($post->author->hasMedia('avatar'))
-                                        <img src="{{ $post->author->getFirstMediaUrl('avatar') }}" style="width:100%;height:100%;object-fit:cover;">
+                                        <img src="{{ $post->author->getFirstMediaUrl('avatar') }}" alt="{{ $post->author->name }}" style="width:100%;height:100%;object-fit:cover;">
                                     @else
-                                        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#ccc;">
+                                        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#999;">
                                             {{ strtoupper(substr($post->author->name, 0, 1)) }}
                                         </div>
                                     @endif
                                 </div>
                                 <div>
-                                    <p style="font-size:13px;font-weight:800;color:#111;margin:0;">{{ $post->author->name }}</p>
-                                    <p style="font-size:11px;color:#888;margin:0;display:flex;align-items:center;gap:6px;">
+                                    <p style="font-size:12px;font-weight:800;color:#111;margin:0;line-height:1.2;">{{ $post->author->name }}</p>
+                                    <p style="font-size:11px;color:#777;margin:2px 0 0 0;display:flex;align-items:center;gap:6px;">
                                         <span>{{ $post->published_at->format('M d, Y') }}</span>
-                                        <span style="opacity:0.3;">|</span>
+                                        <span style="opacity:0.35;">|</span>
                                         <span style="display:flex;align-items:center;gap:3px;">
                                             <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
                                             {{ $post->reading_time ?? '3' }} min read
@@ -66,105 +96,110 @@
                                 </div>
                             </div>
 
-                            {{-- Social Float --}}
-                            <div style="display:flex;gap:8px;">
-                                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}" target="_blank"
-                                   style="width:32px;height:32px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;text-decoration:none;border-radius:50%;transition:all 0.3s;"
-                                   onmouseover="this.style.background='#3b5998';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='#111';this.style.transform='translateY(0)'">f</a>
-                                <a href="https://twitter.com/intent/tweet?url={{ urlencode(request()->url()) }}" target="_blank"
-                                   style="width:32px;height:32px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;text-decoration:none;border-radius:50%;transition:all 0.3s;"
-                                   onmouseover="this.style.background='#1da1f2';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='#111';this.style.transform='translateY(0)'">t</a>
-                                <button onclick="navigator.clipboard.writeText(window.location.href)"
-                                        style="width:32px;height:32px;background:#111;color:#fff;border:none;cursor:pointer;font-size:12px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all 0.3s;" 
-                                        onmouseover="this.style.background='#000';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='#111';this.style.transform='translateY(0)'"
-                                        title="Copy link">🔗</button>
-                            </div>
-                        </div>
-                        {{-- Logged in User Actions: Like, Favorite, Save for Later --}}
-                        <div style="display:flex;align-items:center;gap:15px;margin-top:20px;padding-top:15px;border-top:1px dashed #eee;">
-                            @auth
-                                @php
-                                    $interaction = DB::table('post_user_interactions')
-                                        ->where('user_id', auth()->id())
-                                        ->where('post_id', $post->id)
-                                        ->first();
-                                    $isLiked = $interaction?->is_liked ?? false;
-                                    $isFavorite = $interaction?->is_favorite ?? false;
-                                    $isBookmarked = $interaction?->is_bookmarked ?? false;
-                                @endphp
-                                
-                                <div style="display:flex;gap:10px;" 
-                                     x-data="{ 
-                                         liked: @json($isLiked), 
-                                         favorite: @json($isFavorite), 
-                                         bookmarked: @json($isBookmarked),
-                                         async toggleAction(type) {
-                                             try {
-                                                 const response = await fetch(`/article/{{ $post->id }}/interaction/${type}`, {
-                                                     method: 'POST',
-                                                     headers: {
-                                                         'Content-Type': 'application/json',
-                                                         'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                                                     }
-                                                 });
-                                                 const data = await response.json();
-                                                 if (type === 'like') this.liked = data.liked;
-                                                 if (type === 'favorite') this.favorite = data.favorite;
-                                                 if (type === 'bookmark') this.bookmarked = data.bookmarked;
-                                             } catch (e) {
-                                                 console.error(e);
-                                             }
-                                         }
-                                     }">
+                            {{-- Right side: User Actions + Social Share --}}
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+                                @auth
+                                    @php
+                                        $interaction = DB::table('post_user_interactions')
+                                            ->where('user_id', auth()->id())
+                                            ->where('post_id', $post->id)
+                                            ->first();
+                                        $isLiked = $interaction?->is_liked ?? false;
+                                        $isFavorite = $interaction?->is_favorite ?? false;
+                                        $isBookmarked = $interaction?->is_bookmarked ?? false;
+                                    @endphp
                                     
-                                    {{-- Like button --}}
-                                    <button @click="toggleAction('like')" 
-                                            class="btn-point flex items-center gap-1.5 px-3 py-1.5 border text-[10px] font-bold uppercase tracking-wider transition-all"
-                                            :style="liked ? 'background:#ef4444;color:#fff;border-color:#ef4444;' : 'background:#fff;color:#ef4444;border-color:#fca5a5;'"
-                                            style="cursor:pointer;border-radius:4px;outline:none;">
-                                        <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                                        </svg>
-                                        <span x-text="liked ? 'Liked' : 'Like'"></span>
-                                    </button>
+                                    <div style="display:flex;flex-wrap:wrap;gap:6px;" 
+                                         x-data="{ 
+                                             liked: @json($isLiked), 
+                                             favorite: @json($isFavorite), 
+                                             bookmarked: @json($isBookmarked),
+                                             async toggleAction(type) {
+                                                 try {
+                                                     const response = await fetch(`/article/{{ $post->id }}/interaction/${type}`, {
+                                                         method: 'POST',
+                                                         headers: {
+                                                             'Content-Type': 'application/json',
+                                                             'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                                         }
+                                                     });
+                                                     const data = await response.json();
+                                                     if (type === 'like') this.liked = data.liked;
+                                                     if (type === 'favorite') this.favorite = data.favorite;
+                                                     if (type === 'bookmark') this.bookmarked = data.bookmarked;
+                                                 } catch (e) {
+                                                     console.error(e);
+                                                 }
+                                             }
+                                         }">
+                                        
+                                        {{-- Like button --}}
+                                        <button @click="toggleAction('like')" 
+                                                class="btn-point flex items-center gap-1 px-2.5 py-1 border text-[10px] font-bold uppercase tracking-wider transition-all"
+                                                :style="liked ? 'background:#ef4444;color:#fff;border-color:#ef4444;' : 'background:#fff;color:#ef4444;border-color:#fca5a5;'"
+                                                style="cursor:pointer;border-radius:4px;outline:none;">
+                                            <svg width="11" height="11" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                            </svg>
+                                            <span x-text="liked ? 'Liked' : 'Like'"></span>
+                                        </button>
 
-                                    {{-- Favorite button --}}
-                                    <button @click="toggleAction('favorite')" 
-                                            class="btn-point flex items-center gap-1.5 px-3 py-1.5 border text-[10px] font-bold uppercase tracking-wider transition-all"
-                                            :style="favorite ? 'background:#eab308;color:#fff;border-color:#eab308;' : 'background:#fff;color:#eab308;border-color:#fde047;'"
-                                            style="cursor:pointer;border-radius:4px;outline:none;">
-                                        <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-                                        </svg>
-                                        <span x-text="favorite ? 'Favorite' : 'Add Favorite'"></span>
-                                    </button>
+                                        {{-- Favorite button --}}
+                                        <button @click="toggleAction('favorite')" 
+                                                class="btn-point flex items-center gap-1 px-2.5 py-1 border text-[10px] font-bold uppercase tracking-wider transition-all"
+                                                :style="favorite ? 'background:#eab308;color:#fff;border-color:#eab308;' : 'background:#fff;color:#eab308;border-color:#fde047;'"
+                                                style="cursor:pointer;border-radius:4px;outline:none;">
+                                            <svg width="11" height="11" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                                            </svg>
+                                            <span x-text="favorite ? 'Favorite' : 'Favorite'"></span>
+                                        </button>
 
-                                    {{-- Read Later / Bookmark button --}}
-                                    <button @click="toggleAction('bookmark')" 
-                                            class="btn-point flex items-center gap-1.5 px-3 py-1.5 border text-[10px] font-bold uppercase tracking-wider transition-all"
-                                            :style="bookmarked ? 'background:#2563eb;color:#fff;border-color:#2563eb;' : 'background:#fff;color:#2563eb;border-color:#93c5fd;'"
-                                            style="cursor:pointer;border-radius:4px;outline:none;">
-                                        <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
-                                        </svg>
-                                        <span x-text="bookmarked ? 'Saved' : 'Read Later'"></span>
-                                    </button>
+                                        {{-- Read Later / Bookmark button --}}
+                                        <button @click="toggleAction('bookmark')" 
+                                                class="btn-point flex items-center gap-1 px-2.5 py-1 border text-[10px] font-bold uppercase tracking-wider transition-all"
+                                                :style="bookmarked ? 'background:#2563eb;color:#fff;border-color:#2563eb;' : 'background:#fff;color:#2563eb;border-color:#93c5fd;'"
+                                                style="cursor:pointer;border-radius:4px;outline:none;">
+                                            <svg width="11" height="11" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
+                                            </svg>
+                                            <span x-text="bookmarked ? 'Saved' : 'Save'"></span>
+                                        </button>
+                                    </div>
+                                @else
+                                    <a href="{{ route('login') }}" style="display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#555;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;padding:5px 10px;border:1px solid #e5e5e5;border-radius:4px;background:#fafafa;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.borderColor='#000';this.style.color='#000'" onmouseout="this.style.borderColor='#e5e5e5';this.style.color='#555'">
+                                        <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                                        <span>Sign in to save</span>
+                                    </a>
+                                @endauth
 
+                                <div style="width:1px;height:20px;background:#e5e5e5;"></div>
+
+                                {{-- Social Float --}}
+                                <div style="display:flex;gap:6px;" x-data="{ copied: false }">
+                                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}" target="_blank" rel="noopener"
+                                       style="width:28px;height:28px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-decoration:none;border-radius:50%;transition:all 0.2s;"
+                                       onmouseover="this.style.background='#3b5998';this.style.transform='translateY(-1px)'" onmouseout="this.style.background='#111';this.style.transform='translateY(0)'" title="Share on Facebook">f</a>
+                                    <a href="https://twitter.com/intent/tweet?url={{ urlencode(request()->url()) }}" target="_blank" rel="noopener"
+                                       style="width:28px;height:28px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-decoration:none;border-radius:50%;transition:all 0.2s;"
+                                       onmouseover="this.style.background='#1da1f2';this.style.transform='translateY(-1px)'" onmouseout="this.style.background='#111';this.style.transform='translateY(0)'" title="Share on X/Twitter">t</a>
+                                    <button type="button" @click="navigator.clipboard.writeText(window.location.href); copied = true; setTimeout(() => copied = false, 1800)"
+                                            style="width:28px;height:28px;background:#111;color:#fff;border:none;cursor:pointer;font-size:11px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all 0.2s;" 
+                                            onmouseover="this.style.background='#000';this.style.transform='translateY(-1px)'" onmouseout="this.style.background='#111';this.style.transform='translateY(0)'"
+                                            :title="copied ? 'Copied!' : 'Copy link'">
+                                        <span x-show="!copied">🔗</span>
+                                        <span x-show="copied" style="font-size:10px;color:#4ade80;">✓</span>
+                                    </button>
                                 </div>
-                            @else
-                                <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#777;font-weight:600;">
-                                    <span>Log in to like, favorite, or save this article for later.</span>
-                                    <a href="{{ route('login') }}" style="color:#000;text-decoration:underline;font-weight:700;">Sign In</a>
-                                </div>
-                            @endauth
+                            </div>
                         </div>
                     </div>
 
-                    {{-- Featured Image (Full Bleed) --}}
+                    {{-- Featured Image (Immediately Visible Above the Fold) --}}
                     @if($post->hasMedia('featured_image'))
                         @php $featuredMedia = $post->getFirstMedia('featured_image'); @endphp
                         <figure style="margin:0;">
-                            <div style="width:100%;height:540px;overflow:hidden;position:relative;">
+                            <div class="article-featured-media">
                                 <img src="{{ $featuredMedia->getUrl() }}"
                                      srcset="{{ $featuredMedia->getSrcset('webp') }}"
                                      sizes="(max-width: 800px) 100vw, 800px"
@@ -173,20 +208,20 @@
                                      fetchpriority="high" decoding="async"
                                      alt="{{ $featuredMedia->getCustomProperty('alt') ?: $translation->title }}"
                                      style="width:100%;height:100%;object-fit:cover;transition:transform 0.8s ease;"
-                                     onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                                <div style="position:absolute;inset:0;box-shadow:inset 0 -100px 100px -100px rgba(0,0,0,0.3);"></div>
+                                     onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+                                <div style="position:absolute;inset:0;box-shadow:inset 0 -80px 80px -80px rgba(0,0,0,0.3);pointer-events:none;"></div>
                             </div>
-                            @if($post->getFirstMedia('featured_image')->getCustomProperty('caption'))
-                                <figcaption style="font-size:11px;color:#777;padding:12px 40px;background:#fcfcfc;border-bottom:1px solid #f0f0f0;font-style:italic;display:flex;align-items:center;gap:6px;">
+                            @if($featuredMedia->getCustomProperty('caption'))
+                                <figcaption style="font-size:11px;color:#777;padding:10px 28px;background:#fcfcfc;border-bottom:1px solid #f0f0f0;font-style:italic;display:flex;align-items:center;gap:6px;">
                                     <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
-                                    {{ $post->getFirstMedia('featured_image')->getCustomProperty('caption') }}
+                                    {{ $featuredMedia->getCustomProperty('caption') }}
                                 </figcaption>
                             @endif
                         </figure>
                     @endif
 
                     {{-- Body Content --}}
-                    <div class="article-body" style="padding:40px;font-size:18px;line-height:1.75;color:#222;max-width:800px;margin:0 auto;">
+                    <div class="article-body article-body-pad" style="font-size:18px;line-height:1.75;color:#222;max-width:800px;margin:0 auto;">
                         <style>
                             .article-body p { margin-bottom: 24px; }
                             .article-body h2 { font-family: 'Merriweather', serif; font-size: 28px; font-weight: 900; color: #111; margin: 40px 0 20px; line-height: 1.2; }
@@ -200,7 +235,7 @@
                     </div>
 
                     {{-- Tags & Share Bottom --}}
-                    <div style="padding:0 40px 40px 40px;">
+                    <div class="article-footer-pad">
                         @if($post->tags->count() > 0)
                             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px;">
                                 @foreach($post->tags as $tag)
@@ -240,7 +275,7 @@
                 @if($relatedPosts->count() > 0)
                     <div style="margin-top:50px;">
                         <div class="sec-head" style="margin-bottom:20px;"><h2 class="sec-title" style="font-size:20px;">You Might Also Like</h2></div>
-                        <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:20px;">
+                        <div class="article-related-grid">
                             @foreach($relatedPosts->take(3) as $related)
                                 <div style="background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 5px 15px rgba(0,0,0,0.03);transition:transform 0.3s ease;"
                                      onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
