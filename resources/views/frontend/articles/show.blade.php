@@ -18,7 +18,7 @@
     <div class="wrap" style="padding-top:16px;padding-bottom:50px;">
         <style>
             .article-header-block {
-                padding: 20px 28px 14px 28px;
+                padding: 16px 24px 10px 24px;
                 background: linear-gradient(to bottom, #fafafa, #fff);
             }
             .article-featured-media {
@@ -55,7 +55,7 @@
                     {{-- Article Header (Compact & Engaging Above-the-Fold) --}}
                     <div class="article-header-block">
                         {{-- Breadcrumb --}}
-                        <nav style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#000;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <nav style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#000;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                             <a href="{{ route('frontend.home') }}" style="color:inherit;text-decoration:none;opacity:0.7;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">Home</a>
                             <span style="color:#ddd;">/</span>
                             <a href="{{ route('frontend.category.show', $post->category->slug) }}" style="color:inherit;text-decoration:none;opacity:0.7;transition:opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">
@@ -67,37 +67,25 @@
                             </span>
                         </nav>
 
-                        <h1 style="font-family:'Merriweather',serif;font-size:clamp(24px,2.2vw,31px);font-weight:900;color:#111;line-height:1.2;margin:0 0 12px 0;letter-spacing:-0.025em;">
+                        <h1 style="font-family:'Merriweather',serif;font-size:clamp(24px,2.2vw,31px);font-weight:900;color:#111;line-height:1.18;margin:0 0 10px 0;letter-spacing:-0.025em;">
                             {{ $translation->title }}
                         </h1>
 
-                        {{-- Unified Meta, Interactions & Share Bar --}}
-                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid #f0f0f0;">
-                            <div style="display:flex;align-items:center;gap:10px;">
-                                <div style="width:36px;height:36px;border-radius:10px;background:#f0f0f0;overflow:hidden;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.06);">
-                                    @if($post->author->hasMedia('avatar'))
-                                        <img src="{{ $post->author->getFirstMediaUrl('avatar') }}" alt="{{ $post->author->name }}" style="width:100%;height:100%;object-fit:cover;">
-                                    @else
-                                        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#999;">
-                                            {{ strtoupper(substr($post->author->name, 0, 1)) }}
-                                        </div>
-                                    @endif
-                                </div>
-                                <div>
-                                    <p style="font-size:12px;font-weight:800;color:#111;margin:0;line-height:1.2;">{{ $post->author->name }}</p>
-                                    <p style="font-size:11px;color:#777;margin:2px 0 0 0;display:flex;align-items:center;gap:6px;">
-                                        <span>{{ $post->published_at->format('M d, Y') }}</span>
-                                        <span style="opacity:0.35;">|</span>
-                                        <span style="display:flex;align-items:center;gap:3px;">
-                                            <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                                            {{ $post->reading_time ?? '3' }} min read
-                                        </span>
-                                    </p>
-                                </div>
+                        {{-- Single Compact Row: Author + Date + Read Time | Actions + Small Share Icons --}}
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding-top:8px;border-top:1px solid #f0f0f0;">
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11px;color:#777;line-height:1.2;">
+                                <span style="font-size:12px;font-weight:800;color:#111;">{{ $post->author->name }}</span>
+                                <span style="opacity:0.35;">&bull;</span>
+                                <span>{{ $post->published_at->format('M d, Y') }}</span>
+                                <span style="opacity:0.35;">&bull;</span>
+                                <span style="display:inline-flex;align-items:center;gap:3px;">
+                                    <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                                    {{ $post->reading_time ?? '3' }} min read
+                                </span>
                             </div>
 
-                            {{-- Right side: User Actions + Social Share --}}
-                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+                            {{-- Right side: Compact User Actions + Small Social Share --}}
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
                                 @auth
                                     @php
                                         $interaction = DB::table('post_user_interactions')
@@ -109,7 +97,7 @@
                                         $isBookmarked = $interaction?->is_bookmarked ?? false;
                                     @endphp
                                     
-                                    <div style="display:flex;flex-wrap:wrap;gap:6px;" 
+                                    <div style="display:flex;flex-wrap:wrap;gap:5px;" 
                                          x-data="{ 
                                              liked: @json($isLiked), 
                                              favorite: @json($isFavorite), 
@@ -135,10 +123,10 @@
                                         
                                         {{-- Like button --}}
                                         <button @click="toggleAction('like')" 
-                                                class="btn-point flex items-center gap-1 px-2.5 py-1 border text-[10px] font-bold uppercase tracking-wider transition-all"
+                                                class="btn-point flex items-center gap-1 border font-bold uppercase tracking-wider transition-all"
                                                 :style="liked ? 'background:#ef4444;color:#fff;border-color:#ef4444;' : 'background:#fff;color:#ef4444;border-color:#fca5a5;'"
-                                                style="cursor:pointer;border-radius:4px;outline:none;">
-                                            <svg width="11" height="11" fill="currentColor" viewBox="0 0 24 24">
+                                                style="cursor:pointer;border-radius:3px;outline:none;padding:3px 8px;font-size:9px;line-height:1.2;">
+                                            <svg width="10" height="10" fill="currentColor" viewBox="0 0 24 24">
                                                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                                             </svg>
                                             <span x-text="liked ? 'Liked' : 'Like'"></span>
@@ -146,49 +134,49 @@
 
                                         {{-- Favorite button --}}
                                         <button @click="toggleAction('favorite')" 
-                                                class="btn-point flex items-center gap-1 px-2.5 py-1 border text-[10px] font-bold uppercase tracking-wider transition-all"
+                                                class="btn-point flex items-center gap-1 border font-bold uppercase tracking-wider transition-all"
                                                 :style="favorite ? 'background:#eab308;color:#fff;border-color:#eab308;' : 'background:#fff;color:#eab308;border-color:#fde047;'"
-                                                style="cursor:pointer;border-radius:4px;outline:none;">
-                                            <svg width="11" height="11" fill="currentColor" viewBox="0 0 24 24">
+                                                style="cursor:pointer;border-radius:3px;outline:none;padding:3px 8px;font-size:9px;line-height:1.2;">
+                                            <svg width="10" height="10" fill="currentColor" viewBox="0 0 24 24">
                                                 <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
                                             </svg>
-                                            <span x-text="favorite ? 'Favorite' : 'Favorite'"></span>
+                                            <span>Favorite</span>
                                         </button>
 
                                         {{-- Read Later / Bookmark button --}}
                                         <button @click="toggleAction('bookmark')" 
-                                                class="btn-point flex items-center gap-1 px-2.5 py-1 border text-[10px] font-bold uppercase tracking-wider transition-all"
+                                                class="btn-point flex items-center gap-1 border font-bold uppercase tracking-wider transition-all"
                                                 :style="bookmarked ? 'background:#2563eb;color:#fff;border-color:#2563eb;' : 'background:#fff;color:#2563eb;border-color:#93c5fd;'"
-                                                style="cursor:pointer;border-radius:4px;outline:none;">
-                                            <svg width="11" height="11" fill="currentColor" viewBox="0 0 24 24">
+                                                style="cursor:pointer;border-radius:3px;outline:none;padding:3px 8px;font-size:9px;line-height:1.2;">
+                                            <svg width="10" height="10" fill="currentColor" viewBox="0 0 24 24">
                                                 <path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
                                             </svg>
                                             <span x-text="bookmarked ? 'Saved' : 'Save'"></span>
                                         </button>
                                     </div>
                                 @else
-                                    <a href="{{ route('login') }}" style="display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#555;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;padding:5px 10px;border:1px solid #e5e5e5;border-radius:4px;background:#fafafa;text-decoration:none;transition:all 0.2s;" onmouseover="this.style.borderColor='#000';this.style.color='#000'" onmouseout="this.style.borderColor='#e5e5e5';this.style.color='#555'">
-                                        <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                                    <a href="{{ route('login') }}" style="display:inline-flex;align-items:center;gap:4px;font-size:9px;color:#555;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;padding:3px 8px;border:1px solid #e5e5e5;border-radius:3px;background:#fafafa;text-decoration:none;line-height:1.2;transition:all 0.2s;" onmouseover="this.style.borderColor='#000';this.style.color='#000'" onmouseout="this.style.borderColor='#e5e5e5';this.style.color='#555'">
+                                        <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                                         <span>Sign in to save</span>
                                     </a>
                                 @endauth
 
-                                <div style="width:1px;height:20px;background:#e5e5e5;"></div>
+                                <div style="width:1px;height:14px;background:#e5e5e5;"></div>
 
-                                {{-- Social Float --}}
-                                <div style="display:flex;gap:6px;" x-data="{ copied: false }">
+                                {{-- Small Social Share Icons --}}
+                                <div style="display:flex;align-items:center;gap:4px;" x-data="{ copied: false }">
                                     <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}" target="_blank" rel="noopener"
-                                       style="width:28px;height:28px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-decoration:none;border-radius:50%;transition:all 0.2s;"
-                                       onmouseover="this.style.background='#3b5998';this.style.transform='translateY(-1px)'" onmouseout="this.style.background='#111';this.style.transform='translateY(0)'" title="Share on Facebook">f</a>
+                                       style="width:22px;height:22px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;text-decoration:none;border-radius:50%;transition:all 0.2s;"
+                                       onmouseover="this.style.background='#3b5998'" onmouseout="this.style.background='#111'" title="Share on Facebook">f</a>
                                     <a href="https://twitter.com/intent/tweet?url={{ urlencode(request()->url()) }}" target="_blank" rel="noopener"
-                                       style="width:28px;height:28px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-decoration:none;border-radius:50%;transition:all 0.2s;"
-                                       onmouseover="this.style.background='#1da1f2';this.style.transform='translateY(-1px)'" onmouseout="this.style.background='#111';this.style.transform='translateY(0)'" title="Share on X/Twitter">t</a>
+                                       style="width:22px;height:22px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;text-decoration:none;border-radius:50%;transition:all 0.2s;"
+                                       onmouseover="this.style.background='#1da1f2'" onmouseout="this.style.background='#111'" title="Share on X/Twitter">t</a>
                                     <button type="button" @click="navigator.clipboard.writeText(window.location.href); copied = true; setTimeout(() => copied = false, 1800)"
-                                            style="width:28px;height:28px;background:#111;color:#fff;border:none;cursor:pointer;font-size:11px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all 0.2s;" 
-                                            onmouseover="this.style.background='#000';this.style.transform='translateY(-1px)'" onmouseout="this.style.background='#111';this.style.transform='translateY(0)'"
+                                            style="width:22px;height:22px;background:#111;color:#fff;border:none;cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all 0.2s;padding:0;" 
+                                            onmouseover="this.style.background='#333'" onmouseout="this.style.background='#111'"
                                             :title="copied ? 'Copied!' : 'Copy link'">
-                                        <span x-show="!copied">🔗</span>
-                                        <span x-show="copied" style="font-size:10px;color:#4ade80;">✓</span>
+                                        <svg x-show="!copied" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                                        <svg x-show="copied" width="10" height="10" fill="none" stroke="#4ade80" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                     </button>
                                 </div>
                             </div>
